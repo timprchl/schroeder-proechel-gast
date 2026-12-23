@@ -1,0 +1,125 @@
+/* Farben und Schriften laut Logo-Handbuch, Aufbau wie eine Produktseite: pro Bildschirm ein Gedanke. */
+:root{color-scheme:light dark;--gast:#1F7A7A;--auf-gast:#fff;--gast-s:var(--gast);--gast-t:light-dark(var(--gast-s),color-mix(in oklab,var(--gast),#fff 52%));
+  --grund:light-dark(#F7F6F2,#1F3A5F);--flaeche:light-dark(#FFFFFF,#182F4E);--tinte:light-dark(#1B1F27,#F2EFE8);--neben:light-dark(#5E6B7E,#B4BFCE);
+  --linie:light-dark(#DEDACF,#3B5679);--a:light-dark(#1F3A5F,#F2EFE8);--auf-a:light-dark(#F7F6F2,#1F3A5F);--mitte:light-dark(#1A181D,#0F2038);--ocker:light-dark(#D99A2B,#E3AE4F);
+  --luft:clamp(88px,13vw,176px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+html{overflow-x:clip}main>section:not(#idee){overflow-x:clip}
+body{margin:0;background:var(--grund);color:var(--tinte);font:18px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.w{width:100%;max-width:1120px;margin:auto;padding-inline:max(5vw,20px)}
+h1,h2,h3,p,blockquote{margin:0}
+h1,h2,h3,.riesig,blockquote,.du,.saetze{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.05;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:clamp(44px,6.9vw,88px);line-height:.98}h1 span{display:block}h1 i{font-style:normal}.g{color:var(--gast-t)}
+h2{font-size:clamp(38px,6vw,72px)}
+.riesig{font-size:clamp(34px,5.6vw,68px);line-height:1.12}
+.gross{font-size:clamp(19px,2.1vw,24px);line-height:1.45;color:var(--neben);max-width:32em}
+.klein{font-size:16px;font-weight:600}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ocker);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.dunkel{display:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hell{display:none!important}:root:not([data-theme=light]) .dunkel{display:block!important}}
+:root[data-theme=dark] .hell{display:none!important}:root[data-theme=dark] .dunkel{display:block!important}
+
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--grund) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+nav .w{display:flex;align-items:center;gap:20px;height:60px}
+nav small{font-size:14px;color:var(--neben)}
+.marke{display:flex;align-items:center;gap:12px;margin-right:auto;min-height:44px;text-decoration:none;font:500 18px "Space Grotesk",sans-serif}.marke img{width:36px}
+
+.w#start{max-width:1240px}
+header{text-align:center;padding-top:clamp(40px,7vh,84px)}
+header .gross{position:relative;margin:24px auto 0;text-wrap:balance}
+
+/* Bühne: seite.js bewegt die Kreise beim Scrollen */
+#idee{height:520vh;margin-top:-11vh}
+.buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:76px 0 max(5vh,28px)}
+.buehne svg{width:100%;height:100%;overflow:visible;display:block}
+.buehne text{font:500 40px "Space Grotesk",sans-serif;text-anchor:middle}
+.saetze{display:grid;text-align:center;font-size:clamp(29px,4.8vw,58px);padding:12px 20px 0}
+.saetze p{grid-area:1/1;opacity:0;transform:translateY(18px);transition:opacity .15s,transform 0s .15s}
+.saetze .an{opacity:1;transform:none;transition:opacity .4s .13s,transform .6s .13s cubic-bezier(.2,.7,.2,1)}
+.still{height:auto!important;margin-top:0!important}.still .buehne{position:static;height:auto;grid-template-rows:min(60svh,560px) auto;padding-bottom:var(--luft)}
+.still .saetze{gap:10px;font-size:clamp(24px,3vw,34px)}.still .saetze p{grid-area:auto;opacity:1;transform:none}
+
+.warum{background:var(--gast);color:var(--auf-gast);padding-block:clamp(60px,9vw,120px) var(--luft)}
+.warum h2{font-size:clamp(24px,2.8vw,34px);margin-bottom:28px}
+#grund span{transition:opacity .4s}#grund .matt{opacity:.36}
+
+.frage{background:#1F3A5F;color:#F2EFE8;padding-block:var(--luft)}
+.frage h2{font-size:clamp(38px,8.2vw,104px);line-height:1;margin:14px 0 clamp(48px,7vw,88px)}
+.frage .klein{color:#C3CCD9}
+.blasen{display:grid;gap:16px;margin-bottom:56px}
+.blasen>*{width:min(86%,760px);border-radius:32px;padding:clamp(24px,3.2vw,40px);font-size:clamp(23px,3vw,36px);line-height:1.2;text-wrap:pretty}
+.blasen b{display:block;font:600 16px Inter,sans-serif;letter-spacing:0;margin-bottom:12px}
+.l{background:#F2EFE8;color:#1F3A5F;border-bottom-left-radius:8px}
+.r{background:#B94A33;color:#fff;justify-self:end;border-bottom-right-radius:8px}
+.du{background:var(--gast);color:var(--auf-gast);border-bottom-left-radius:8px;font-size:clamp(32px,5vw,60px)!important}
+
+.spieler{display:flex;align-items:center;gap:20px;max-width:620px}
+.spieler>button{flex:none;width:72px;height:72px;border:0;border-radius:50%;background:#B94A33;color:#fff;display:grid;place-items:center;transition:transform .25s}
+.spieler>button:hover{transform:scale(1.06)}
+.spieler svg{width:28px;height:28px;fill:currentColor}
+.spieler div{flex:1}.spieler div p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-weight:600;font-size:17px}.spieler time{font-weight:400;font-variant-numeric:tabular-nums}
+.spieler input{appearance:none;-webkit-appearance:none;width:100%;height:28px;margin:0;background:none;cursor:pointer;--b:linear-gradient(90deg,currentColor var(--stand,0%),color-mix(in srgb,currentColor 24%,transparent) 0);color:inherit}
+.spieler input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--b)}
+.spieler input::-moz-range-track{height:6px;border-radius:9px;background:var(--b)}
+.spieler input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:currentColor}
+.spieler input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:currentColor}
+.frage .spieler+.klein{margin-top:22px;font-weight:400}
+
+/* Margots Auftritt: das Margot-Zeichen aus dem Handbuch bewegt sich zur Stimme */
+.margot{background:#102038;color:#F2EFE8;padding-block:var(--luft)}
+.margot h2{font-size:clamp(42px,7.4vw,92px);max-width:11em}.margot .gross{color:#B4BFCE;margin-top:28px}
+.auftritt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto;column-gap:clamp(28px,5vw,72px);row-gap:28px;margin-block:clamp(40px,6vw,80px)}
+.auftritt svg{grid-row:1/3;width:100%;display:block;overflow:visible}
+.wort{align-self:end;min-height:clamp(220px,25vw,300px);display:flex;flex-direction:column;justify-content:end}
+.wort b{font-size:17px;color:#E5AE4A;margin-bottom:12px}
+#satz{font:500 clamp(27px,3.1vw,39px)/1.18 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+#satz span{opacity:.34;transition:opacity .16s}#satz .da{opacity:1}
+#rufen{justify-self:start;min-height:64px;padding:0 34px;border:0;border-radius:99px;background:#E5AE4A;color:#102038;font-weight:600;font-size:19px;font-variant-numeric:tabular-nums;transition:transform .25s}#rufen:hover{transform:scale(1.04)}#rufen:active{transform:scale(.97)}
+.welle{fill:none;stroke:#E5AE4A;stroke-width:5;opacity:0;transform-origin:146px -182px;animation:welle 2.6s ease-out infinite}.welle+.welle{animation-delay:1.3s}
+.spricht .welle{animation:none}
+@keyframes welle{0%{opacity:.8;transform:none}80%,to{opacity:0;transform:scale(1.55)}}
+.zitate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.zitate button{display:flex;flex-direction:column;justify-content:space-between;gap:32px;min-height:270px;text-align:left;border:0;border-radius:32px;padding:30px;background:#1F3A5F;color:#F2EFE8;transition:background .3s,color .3s,transform .25s}
+.zitate button:hover{transform:scale(1.015)}.zitate .an{background:#E5AE4A;color:#102038}
+.zitate q{quotes:"„" "“";font:500 clamp(23px,2.3vw,28px)/1.2 "Space Grotesk",Inter,sans-serif;letter-spacing:-.015em}
+.zitate small{font-size:15px;font-weight:600;display:flex;align-items:center;gap:12px}
+.zitate small::before{content:"";border:7px solid transparent;border-left:12px solid;border-right:0}.zitate .an small::before{width:12px;height:14px;border:solid;border-width:0 4px}
+.margot .hinweis{font-size:16px;color:#B4BFCE;margin-top:28px;max-width:44em}
+.ablauf{padding-block:var(--luft)}
+.karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:clamp(36px,5vw,64px)}
+.karten article{background:var(--flaeche);border-radius:32px;padding:32px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.karten article:nth-child(2){background:#B94A33;color:#fff}.karten article:nth-child(2) p{color:#fff}
+.karten h3{font-size:clamp(30px,3.2vw,40px)}.karten strong{display:block;font-weight:500;font-size:clamp(88px,10vw,128px);line-height:.85;letter-spacing:-.05em;margin-bottom:10px}
+.karten p{color:var(--neben)}
+
+.kontakt{background:#B94A33;color:#fff;padding-block:var(--luft)}
+.kontakt h2{font-size:clamp(24px,2.8vw,34px);margin-bottom:20px}
+.kontakt a{font:500 clamp(18px,4.7vw,58px)/1.2 "Space Grotesk",sans-serif;letter-spacing:-.025em;text-decoration-thickness:2px;text-underline-offset:.2em}
+
+.folgen{background:var(--flaeche);padding-block:var(--luft)}
+.kopf{display:flex;align-items:end;justify-content:space-between;gap:20px}
+.pfeile{display:flex;gap:10px}.pfeile button{width:50px;height:50px;border:0;border-radius:50%;background:var(--grund);font-size:20px}
+.schiene{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,330px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:clamp(32px,4vw,52px);--r:max(max(5vw,20px),calc((100vw - 1120px)/2 + 5vw));padding:4px var(--r) 20px;scroll-padding-inline:var(--r);scrollbar-width:none}
+.schiene::-webkit-scrollbar{display:none}
+.schiene article{scroll-snap-align:start;background:#F7F6F2;color:#1B1F27;border-radius:32px;padding:28px;display:flex;flex-direction:column;min-height:430px}
+.schiene img{width:170px;margin:-6px -6px auto auto;display:block}
+.schiene p{color:#5E6B7E;font-weight:600;font-size:15px}.schiene h3{font-size:25px;line-height:1.12;margin:8px 0 14px}
+.schiene a{display:inline-block;font-weight:600;font-size:16px;padding:9px 20px 9px 0}
+
+footer{background:#182F4E;color:#F2EFE8;padding-block:44px}
+footer .w{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
+footer img{width:52px}footer p{margin-right:auto;font:500 20px "Space Grotesk",sans-serif}footer a{font-weight:600;font-size:16px;padding:10px 0}
+
+/* Leichte Bewegung beim Hereinscrollen. Inhalt ist auch ohne sie immer sichtbar. */
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+  .l,.du{animation:links linear both}.r{animation:rechts linear both}.karten article{animation:hoch linear both}
+  .l,.du,.r,.karten article{animation-timeline:view();animation-range:entry 0% cover 34%}
+  @keyframes links{from{transform:translateX(-60px) scale(.94)}}@keyframes rechts{from{transform:translateX(60px) scale(.94)}}@keyframes hoch{from{transform:translateY(70px) scale(.95)}}}}
+@media(max-aspect-ratio:17/20){#idee{margin-top:-2vh}}
+@media(max-width:820px){.karten,.zitate,.auftritt{grid-template-columns:minmax(0,1fr)}.auftritt svg{grid-row:auto;max-width:420px}.auftritt{grid-template-rows:none}.wort{min-height:215px;justify-content:start}.zitate button{min-height:190px}.karten article{min-height:200px}}
+@media(max-width:600px){nav small{font-size:13px}.marke span{display:none}.blasen>*{width:94%}.pfeile{display:none}footer p{flex-basis:70%}.spieler{gap:16px}.spieler>button{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.welle{animation:none}}
