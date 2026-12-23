@@ -135,8 +135,8 @@
     b.addEventListener("click", () => { if (ton.paused) { ton.currentTime = 0; starte(ton).catch(() => {}); } else ton.pause(); });
   });
 
-  // Folgenliste aus folgen.json
-  $("liste").replaceChildren(...G.folgen.map(f => {
+  // Folgenliste aus folgen.js, für alle Gästeseiten dieselbe Datei
+  $("liste").replaceChildren(...FOLGEN.map(f => {
     const a = document.createElement("article"), links = document.createElement("div"), nr = String(f.nummer).padStart(2, "0");
     const setze = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
     const bild = new Image(); bild.src = `marken/folge-${nr}.svg`; bild.alt = "";
