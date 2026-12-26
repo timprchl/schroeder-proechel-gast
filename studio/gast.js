@@ -200,6 +200,14 @@ function pruefe() { $("los").disabled = !strom; }
 // ---- Einwilligung: Der Klick auf „Einverstanden und beitreten“ ist die Einwilligung. Zeitpunkt und Wortlaut gehen an die App,
 // die sie bei der Folge ablegt. Sie wird wiederholt, sobald die beiden (wieder) im Raum sind, bis die App sie bestätigt hat. ----
 let einwilligung = null, einwilligungDa = false;
+// j=1 im Link: Der Gast ist unter 18. Punkt 9 lautet dann anders und wird mit genau diesem Wortlaut gespeichert.
+function elternKlausel() {
+  const e = $("einwilligung"), p = e.querySelector("p:last-of-type"), b = document.createElement("b");
+  b.textContent = "9. Alter und Zustimmung der Eltern.";
+  p.replaceChildren(b, " Du bist unter 18 Jahre alt. Deine Eltern (oder andere Sorgeberechtigte) kennen diese Einwilligung mit allen Punkten und haben ihr zugestimmt, "
+    + "auch der Veröffentlichung, der KI-Stimme „Margot“ und dem Puppentheater. Ist das nicht so, tritt bitte noch nicht bei und sprich vorher mit ihnen und den beiden.");
+  e.dataset.fassung += "-eltern";
+}
 function meldeEinwilligung(r = raum) {
   if (!r || !einwilligung || einwilligungDa || r.state !== "connected") return;
   r.localParticipant.publishData(new TextEncoder().encode("einwilligung " + JSON.stringify(einwilligung)), { reliable: true, topic: "gast" }).catch(() => {});
@@ -459,6 +467,7 @@ async function danach() {
   let ende = 0; try { ende = JSON.parse(atob(TOKEN.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp || 0; } catch (e) {}
   if (ende && ende * 1000 < Date.now()) { show("abgelaufen"); return; }
   if (WARTE) show("loshinweis");
+  if (q.get("j") === "1") elternKlausel();
   if (um) { zeigeTermin(); setInterval(() => { if (!$("vorher").hidden) zeigeTermin(); }, 1000); $("kalender").onclick = kalender; }
   if (NAME) $("hallo").textContent = "Schön, dass du dabei bist, " + NAME;
   await Speicher.open();
