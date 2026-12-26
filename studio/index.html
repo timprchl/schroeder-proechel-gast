@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src wss://*.livekit.cloud https://*.livekit.cloud ws://127.0.0.1:7880 ws://localhost:7880 http://127.0.0.1:7880 http://localhost:7880; media-src 'self' blob: mediastream:; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Zu Gast im Podcast</title>
+<style>
+  :root { --sand:#F2F2F7; --paper:#FFFFFF; --track:#E5E5EA; --line:rgba(60,60,67,.18); --ink:#000; --soft:rgba(60,60,67,.6);
+          --accent:#1F3A5F; --clay:#C8553D; --ochre:#D99A2B; --ok:#34C759; --onaccent:#fff; --glow:.34; }
+  @media (prefers-color-scheme: dark) {
+    :root { --sand:#1C1C1E; --paper:#2C2C2E; --track:#3A3A3C; --line:rgba(84,84,88,.6); --ink:#fff; --soft:rgba(235,235,245,.6);
+            --accent:#7FA8E0; --clay:#E4735A; --ochre:#E5AE4A; --onaccent:#0b1626; --glow:.22; }
+    .logo.hell { display:none; }
+  }
+  @media not (prefers-color-scheme: dark) { .logo.dunkel { display:none; } }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--sand); color:var(--ink); font:13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  /* Der Hintergrund der App: drei große, weiche Kreise in den Logofarben */
+  .grund { position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+  .grund i { position:absolute; border-radius:50%; filter:blur(90px); opacity:var(--glow); }
+  .grund i:nth-child(1) { width:520px; height:520px; left:-180px; top:-200px; background:var(--accent); }
+  .grund i:nth-child(2) { width:460px; height:460px; right:-170px; top:-140px; background:var(--clay); }
+  .grund i:nth-child(3) { width:560px; height:560px; left:30%; bottom:-340px; background:var(--ochre); }
+  main { position:relative; z-index:1; max-width:600px; margin:0 auto; padding:28px 20px 60px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+  .logo { width:44px; height:44px; flex:none; }
+  .over { font-size:9px; letter-spacing:2.5px; color:var(--soft); font-weight:500; }
+  h1 { font-size:21px; font-weight:600; margin:0; line-height:1.2; }
+  h2 { font-size:13px; font-weight:500; margin:0 0 8px; }
+  .card { background:var(--paper); border-radius:16px; padding:16px; margin-bottom:16px; }
+  p { margin:0 0 10px; } p:last-child { margin-bottom:0; }
+  .soft { color:var(--soft); font-size:12px; }
+  .gruppe { font-size:11px; font-weight:500; color:var(--soft); margin:0 0 6px; }
+  .rechtlich { max-height:260px; overflow-y:auto; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:12px; line-height:1.5; }
+  .rechtlich p { margin:0 0 8px; } .rechtlich p:last-child { margin:0; }
+  label.check { display:flex; gap:10px; align-items:flex-start; padding:7px 0; cursor:pointer; }
+  label.check input { margin-top:2px; width:16px; height:16px; accent-color:var(--accent); flex:none; }
+  select { width:100%; font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--sand); color:var(--ink); }
+  /* Knöpfe: Kapseln aus Glas, wie in der App */
+  button { font:inherit; font-size:13px; font-weight:600; border:0; border-radius:999px; padding:9px 18px; cursor:pointer; color:var(--accent);
+           background:color-mix(in srgb, var(--accent) 10%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6);
+           box-shadow:inset 0 0 0 .5px color-mix(in srgb, var(--ink) 10%, transparent); transition:transform .12s ease, background .2s ease, opacity .2s ease; }
+  button:active:not(:disabled) { transform:scale(.97); }
+  button.main { background:color-mix(in srgb, var(--accent) 92%, transparent); color:var(--onaccent); }
+  button.clay { background:color-mix(in srgb, var(--clay) 92%, transparent); color:#fff; }
+  button.plain { background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; color:var(--clay); font-weight:500; padding:9px 6px; }
+  button.gross { font-size:15px; padding:13px 26px; }
+  button.an { background:color-mix(in srgb, var(--clay) 92%, transparent); color:#fff; }
+  button:disabled { opacity:.4; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bilder { position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; margin-top:14px; }
+  .bilder video { display:block; }
+  #bild { width:100%; height:100%; object-fit:contain; }
+  #selbst { position:absolute; right:10px; bottom:10px; width:27%; aspect-ratio:16/9; object-fit:cover; border-radius:8px; transform:scaleX(-1);
+            box-shadow:0 0 0 1px rgba(255,255,255,.35); background:#111; }
+  #keinbild { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.6); font-size:13px; padding:0 20px; text-align:center; }
+  #keinbild[hidden], #selbst[hidden], #bild[hidden] { display:none; }
+  .platz { flex:1; }
+  .meter { height:6px; background:var(--track); border-radius:3px; overflow:hidden; margin-top:10px; }
+  .meter i { display:block; height:100%; width:0; background:var(--accent); border-radius:3px; transition:width .08s linear; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--track); flex:none; }
+  .dot.on { background:var(--ok); } .dot.rec { background:var(--clay); animation:pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.35; transform:scale(.8); } }
+  .big { font-size:15px; font-weight:600; }
+  .clock { font-variant-numeric:tabular-nums; font-size:44px; line-height:1; font-weight:600; font-family:ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+  .bahn { position:relative; height:74px; }
+  .bahn canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .bahn span { position:relative; font-size:12px; font-weight:600; }
+  .bahn .recht { position:absolute; right:2px; top:0; font-size:11px; font-weight:400; color:var(--soft); }
+  .haar { height:.5px; background:var(--line); margin:6px 0; }
+  .warn { color:var(--clay); }
+  .fuss { text-align:center; margin-top:26px; font-size:11px; color:var(--soft); }
+  [hidden] { display:none !important; }
+  @media (prefers-reduced-motion: reduce) { .dot.rec { animation:none; } button { transition:none; } }
+</style>
+</head>
+<body>
+<div class="grund"><i></i><i></i><i></i></div>
+<main>
+  <header>
+    <svg class="logo hell" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-314.0 -304.0 584.0 587.0" style="isolation:isolate"><circle cx="-99" cy="-89" r="209" fill="#1F3A5F"/><circle cx="67" cy="80" r="197" fill="#C8553D"/><clipPath id="khella"><circle cx="-99" cy="-89" r="209"/></clipPath><circle cx="67" cy="80" r="197" fill="#1A181D" clip-path="url(#khella)"/><clipPath id="khelll"><rect x="-200" y="-200" width="200" height="400"/></clipPath><clipPath id="khellr"><rect x="0" y="-200" width="200" height="400"/></clipPath><path d="M0 54Q-19.8 54 -31.5 43.12Q-43.2 32.25 -43.2 12V-13.2Q-43.2 -33.45 -31.5 -44.32Q-19.8 -55.2 0 -55.2Q19.8 -55.2 31.5 -44.32Q43.2 -33.45 43.2 -13.2V12Q43.2 32.25 31.5 43.12Q19.8 54 0 54ZM0 36.3Q11.1 36.3 17.25 29.85Q23.4 23.4 23.4 12.6V-13.8Q23.4 -24.6 17.25 -31.05Q11.1 -37.5 0 -37.5Q-10.95 -37.5 -17.17 -31.05Q-23.4 -24.6 -23.4 -13.8V12.6Q-23.4 23.4 -17.17 29.85Q-10.95 36.3 0 36.3ZM16.65 -61.2Q11.55 -61.2 8.03 -64.42Q4.5 -67.65 4.5 -73.2Q4.5 -78.75 8.03 -81.97Q11.55 -85.2 16.65 -85.2Q21.9 -85.2 25.35 -81.97Q28.8 -78.75 28.8 -73.2Q28.8 -67.65 25.35 -64.42Q21.9 -61.2 16.65 -61.2ZM-16.65 -61.2Q-21.75 -61.2 -25.27 -64.42Q-28.8 -67.65 -28.8 -73.2Q-28.8 -78.75 -25.27 -81.97Q-21.75 -85.2 -16.65 -85.2Q-11.4 -85.2 -7.95 -81.97Q-4.5 -78.75 -4.5 -73.2Q-4.5 -67.65 -7.95 -64.42Q-11.4 -61.2 -16.65 -61.2Z" fill="#F7F6F2" clip-path="url(#khelll)"/><path d="M0 54Q-19.8 54 -31.5 43.12Q-43.2 32.25 -43.2 12V-13.2Q-43.2 -33.45 -31.5 -44.32Q-19.8 -55.2 0 -55.2Q19.8 -55.2 31.5 -44.32Q43.2 -33.45 43.2 -13.2V12Q43.2 32.25 31.5 43.12Q19.8 54 0 54ZM0 36.3Q11.1 36.3 17.25 29.85Q23.4 23.4 23.4 12.6V-13.8Q23.4 -24.6 17.25 -31.05Q11.1 -37.5 0 -37.5Q-10.95 -37.5 -17.17 -31.05Q-23.4 -24.6 -23.4 -13.8V12.6Q-23.4 23.4 -17.17 29.85Q-10.95 36.3 0 36.3ZM16.65 -61.2Q11.55 -61.2 8.03 -64.42Q4.5 -67.65 4.5 -73.2Q4.5 -78.75 8.03 -81.97Q11.55 -85.2 16.65 -85.2Q21.9 -85.2 25.35 -81.97Q28.8 -78.75 28.8 -73.2Q28.8 -67.65 25.35 -64.42Q21.9 -61.2 16.65 -61.2ZM-16.65 -61.2Q-21.75 -61.2 -25.27 -64.42Q-28.8 -67.65 -28.8 -73.2Q-28.8 -78.75 -25.27 -81.97Q-21.75 -85.2 -16.65 -85.2Q-11.4 -85.2 -7.95 -81.97Q-4.5 -78.75 -4.5 -73.2Q-4.5 -67.65 -7.95 -64.42Q-11.4 -61.2 -16.65 -61.2Z" fill="#F4A08C" clip-path="url(#khellr)"/></svg><svg class="logo dunkel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-314.0 -304.0 584.0 587.0" style="isolation:isolate"><circle cx="-99" cy="-89" r="209" fill="#F2EFE8"/><circle cx="67" cy="80" r="197" fill="#C8553D"/><clipPath id="kdunkela"><circle cx="-99" cy="-89" r="209"/></clipPath><circle cx="67" cy="80" r="197" fill="#102038" clip-path="url(#kdunkela)"/><clipPath id="kdunkell"><rect x="-200" y="-200" width="200" height="400"/></clipPath><clipPath id="kdunkelr"><rect x="0" y="-200" width="200" height="400"/></clipPath><path d="M0 54Q-19.8 54 -31.5 43.12Q-43.2 32.25 -43.2 12V-13.2Q-43.2 -33.45 -31.5 -44.32Q-19.8 -55.2 0 -55.2Q19.8 -55.2 31.5 -44.32Q43.2 -33.45 43.2 -13.2V12Q43.2 32.25 31.5 43.12Q19.8 54 0 54ZM0 36.3Q11.1 36.3 17.25 29.85Q23.4 23.4 23.4 12.6V-13.8Q23.4 -24.6 17.25 -31.05Q11.1 -37.5 0 -37.5Q-10.95 -37.5 -17.17 -31.05Q-23.4 -24.6 -23.4 -13.8V12.6Q-23.4 23.4 -17.17 29.85Q-10.95 36.3 0 36.3ZM16.65 -61.2Q11.55 -61.2 8.03 -64.42Q4.5 -67.65 4.5 -73.2Q4.5 -78.75 8.03 -81.97Q11.55 -85.2 16.65 -85.2Q21.9 -85.2 25.35 -81.97Q28.8 -78.75 28.8 -73.2Q28.8 -67.65 25.35 -64.42Q21.9 -61.2 16.65 -61.2ZM-16.65 -61.2Q-21.75 -61.2 -25.27 -64.42Q-28.8 -67.65 -28.8 -73.2Q-28.8 -78.75 -25.27 -81.97Q-21.75 -85.2 -16.65 -85.2Q-11.4 -85.2 -7.95 -81.97Q-4.5 -78.75 -4.5 -73.2Q-4.5 -67.65 -7.95 -64.42Q-11.4 -61.2 -16.65 -61.2Z" fill="#F2EFE8" clip-path="url(#kdunkell)"/><path d="M0 54Q-19.8 54 -31.5 43.12Q-43.2 32.25 -43.2 12V-13.2Q-43.2 -33.45 -31.5 -44.32Q-19.8 -55.2 0 -55.2Q19.8 -55.2 31.5 -44.32Q43.2 -33.45 43.2 -13.2V12Q43.2 32.25 31.5 43.12Q19.8 54 0 54ZM0 36.3Q11.1 36.3 17.25 29.85Q23.4 23.4 23.4 12.6V-13.8Q23.4 -24.6 17.25 -31.05Q11.1 -37.5 0 -37.5Q-10.95 -37.5 -17.17 -31.05Q-23.4 -24.6 -23.4 -13.8V12.6Q-23.4 23.4 -17.17 29.85Q-10.95 36.3 0 36.3ZM16.65 -61.2Q11.55 -61.2 8.03 -64.42Q4.5 -67.65 4.5 -73.2Q4.5 -78.75 8.03 -81.97Q11.55 -85.2 16.65 -85.2Q21.9 -85.2 25.35 -81.97Q28.8 -78.75 28.8 -73.2Q28.8 -67.65 25.35 -64.42Q21.9 -61.2 16.65 -61.2ZM-16.65 -61.2Q-21.75 -61.2 -25.27 -64.42Q-28.8 -67.65 -28.8 -73.2Q-28.8 -78.75 -25.27 -81.97Q-21.75 -85.2 -16.65 -85.2Q-11.4 -85.2 -7.95 -81.97Q-4.5 -78.75 -4.5 -73.2Q-4.5 -67.65 -7.95 -64.42Q-11.4 -61.2 -16.65 -61.2Z" fill="#F4A08C" clip-path="url(#kdunkelr)"/></svg>
+    <div><div class="over">PODCAST</div><h1>Schröder + Pröchel</h1></div>
+  </header>
+
+  <!-- Link kaputt -->
+  <section id="kaputt" class="card" hidden>
+    <h2>Dieser Link ist unvollständig</h2>
+    <p class="soft">Bitte den Link noch einmal ganz kopieren, oder die beiden um einen neuen bitten.</p>
+  </section>
+
+  <!-- Vorbereitung -->
+  <section id="vorher" hidden>
+    <div class="card">
+      <h2 id="hallo" class="big">Schön, dass du dabei bist</h2>
+      <p>Du redest gleich über diese Seite mit. Du brauchst einen Laptop oder Computer, ein Mikrofon und <b>Kopfhörer</b>.</p>
+      <p class="soft">Ohne Kopfhörer landen die Stimmen der anderen in deinem Mikrofon und hallen in der Folge nach.</p>
+    </div>
+    <div class="card">
+      <h2>Deine Einwilligung</h2>
+      <p>Mit einem Klick auf <b>„Einverstanden und beitreten“</b> willigst du gegenüber den Machern des Podcasts „Schröder + Pröchel“ in alles ein, was hier steht. Ohne diese Einwilligung kannst du nicht teilnehmen.</p>
+      <div class="rechtlich" id="einwilligung" data-fassung="2026-12-23">
+        <p><b>1. Aufnahme und Veröffentlichung.</b> Der Ton des Gesprächs wird aufgenommen, darf bearbeitet werden (schneiden, kürzen, Klang verbessern) und wird als Podcast-Folge veröffentlicht: im Podcast-Feed, auf Plattformen wie Spotify, Apple Podcasts und YouTube und auf den Seiten und Kanälen des Podcasts. Dabei werden dein Name und das, was du über dich sagst, genannt.</p>
+        <p><b>2. Ausschnitte, Texte und Werbung.</b> Ausschnitte aus dem Gespräch, Zitate, das Transkript, Kapitel und Shownotes dürfen ebenfalls veröffentlicht werden, auch als kurze Videos und Beiträge in sozialen Medien und zur Ankündigung der Folge.</p>
+        <p><b>3. Bild.</b> Schaltest du deine Kamera ein, sehen die beiden dich live. Dein Bild wird nicht aufgenommen und nicht veröffentlicht.</p>
+        <p><b>4. KI-Stimme „Margot“.</b> Im Gespräch redet eine KI-Stimme mit. Dafür wird automatisch mitgeschrieben, was gesagt wird, und dieser Text wird von KI-Diensten verarbeitet (derzeit Anthropic). Margots Beiträge können sich auf das beziehen, was du sagst, und sind Teil der Folge.</p>
+        <p><b>5. Puppentheater.</b> Die beiden dürfen eine Puppenfigur von dir gestalten, die an dein Aussehen und deine Stimme angelehnt ist (auch mit KI-Werkzeugen), und sie in ihren Puppentheater-Videos zeigen und veröffentlichen. Die Figur spricht dort mit deinen Aussagen aus dem Gespräch.</p>
+        <p><b>6. Rechte und Vergütung.</b> Du räumst den beiden an deinen Beiträgen die dafür nötigen einfachen Nutzungsrechte ein, zeitlich und räumlich unbeschränkt, für alle genannten Zwecke. Ein Honorar gibt es nicht.</p>
+        <p><b>7. Technik und Daten.</b> Dein Ton (und dein Bild, wenn du es einschaltest) läuft über den Dienst LiveKit. Zusätzlich nimmt dein Browser deine Stimme in voller Qualität auf und überträgt sie von selbst an die beiden. Die genannten Dienste können Daten auch in den USA verarbeiten. Gespeichert werden die Aufnahme, das Transkript, dein Name und der Zeitpunkt und Wortlaut dieser Einwilligung.</p>
+        <p><b>8. Widerruf.</b> Du kannst diese Einwilligung jederzeit für die Zukunft widerrufen, indem du dich bei den beiden meldest. Vor der Veröffentlichung nehmen sie deine Beiträge dann heraus. Nach der Veröffentlichung entfernen sie die Folge oder deine Beiträge aus ihren eigenen Kanälen; Kopien, die andere schon gespeichert oder weiterverbreitet haben, lassen sich nicht zurückholen.</p>
+        <p><b>9. Alter.</b> Du bist mindestens 18 Jahre alt. Bist du jünger, tritt bitte nicht bei und sprich vorher mit den beiden: Dann müssen deine Eltern zustimmen.</p>
+      </div>
+      <p class="soft" style="margin-top:8px">Fassung vom 23.12.2026. Zeitpunkt und Wortlaut deiner Einwilligung werden bei der Folge gespeichert.</p>
+    </div>
+    <div class="card">
+      <h2>Mikrofon</h2>
+      <div class="row"><button id="mikro">Mikrofon erlauben</button><span class="soft" id="mikrotext">Der Browser fragt gleich nach.</span></div>
+      <div id="wahl" hidden style="margin-top:12px">
+        <select id="geraet"></select>
+        <div class="meter"><i id="pegel0"></i></div>
+        <p class="soft" style="margin-top:8px">Sprich kurz: Der Balken sollte deutlich ausschlagen.</p>
+      </div>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="ok3"><span>Ich trage Kopfhörer.</span></label>
+    </div>
+    <div class="row">
+      <button class="main gross" id="los" disabled>Einverstanden und beitreten</button>
+      <span class="soft warn" id="fehler"></span>
+    </div>
+  </section>
+
+  <!-- Im Gespräch -->
+  <section id="drin" hidden>
+    <div class="card">
+      <div class="row"><span class="dot" id="punkt"></span><span class="big" id="stand">Verbinde …</span><span class="platz"></span><span class="clock" id="uhr" hidden>0:00</span></div>
+      <p class="soft" id="hinweis" style="margin-top:8px">Sobald die beiden da sind, hört ihr euch.</p>
+      <div class="bilder" id="bilder" hidden>
+        <video id="bild" autoplay playsinline muted hidden></video>
+        <div id="keinbild">Die beiden haben gerade kein Bild an.</div>
+        <video id="selbst" autoplay playsinline muted hidden></video>
+      </div>
+      <div style="margin-top:14px">
+        <div class="bahn"><canvas id="welle0"></canvas><span style="color:var(--accent)">Schröder + Pröchel</span><span class="recht" id="titel"></span></div>
+        <div class="haar"></div>
+        <div class="bahn"><canvas id="welle1"></canvas><span id="ich">Du</span><span class="recht" id="mitschnitt"></span></div>
+      </div>
+      <div class="meter" hidden><i id="pegel1"></i></div>
+    </div>
+    <div class="row">
+      <button class="main gross" id="hand">Ich will was sagen</button>
+      <button class="gross" id="stumm">Stumm schalten</button>
+      <button class="gross" id="kamera" hidden>Kamera einschalten</button>
+      <span class="platz"></span>
+      <button class="plain" id="ende">Gespräch verlassen</button>
+    </div>
+    <p class="soft" id="kamerahinweis" hidden style="margin-top:10px">Kamera: Dein Bild sehen nur die beiden, live. Aufgenommen wird nur dein Ton.</p>
+  </section>
+
+  <!-- Danach -->
+  <section id="danke" hidden>
+    <div class="card">
+      <h2>Danke, das war's</h2>
+      <p id="danketext">Dein Ton ist bei den beiden angekommen. Du musst nichts weiter tun und kannst diese Seite schließen.</p>
+    </div>
+  </section>
+
+  <section id="nachher" hidden>
+    <div class="card">
+      <h2>Danke, das war's fast</h2>
+      <p>Dein Browser hat deine Stimme in voller Qualität aufgenommen. Bitte sichere die Datei und schick sie den beiden, zum Beispiel über einen Link aus iCloud, Google Drive oder WeTransfer.</p>
+      <p class="soft" id="groesse"></p>
+      <div class="row" style="margin-top:8px">
+        <button class="main" id="sichern">Tonspur sichern</button>
+        <button id="loeschen" hidden>Vom Gerät löschen</button>
+      </div>
+      <p class="soft" id="gesichert" style="margin-top:10px"></p>
+    </div>
+    <p class="soft" id="offen">Bitte lass diese Seite offen, bis die Datei gesichert ist.</p>
+  </section>
+</main>
+
+<script src="livekit-client.js"></script>
+<script src="gast.js"></script>
+
+</body>
+</html>
