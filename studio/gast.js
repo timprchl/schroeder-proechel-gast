@@ -10,6 +10,9 @@ let gemerkt = ""; try { gemerkt = sessionStorage.getItem("sp-gast") || ""; } cat
 const q = new URLSearchParams(gemerkt);
 const URL_ = q.get("u"), TOKEN = q.get("t"), NAME = (q.get("n") || "").trim();
 const ERLAUBT = /^wss:\/\/[a-z0-9.-]+\.livekit\.cloud$/i.test(URL_ || "") || /^ws:\/\/(127\.0\.0\.1|localhost):7880$/.test(URL_ || "");
+window.addEventListener("hashchange", () => location.reload());     // ein anderer Link im selben Tab
+const WARTE = q.get("w") === "1";                                  // erst in den Warteraum (Links ohne w gehen wie früher direkt hinein)
+let um = Number(q.get("z")) * 1000 || null;                       // geplante Uhrzeit
 const RAUM = TOKEN ? TOKEN.split(".")[2].slice(0, 16) : "x";      // Kennung für den lokalen Mitschnitt dieses Links
 
 // ---- Lokaler Mitschnitt: Stücke in der Datenbank des Browsers, damit nichts verloren geht ----
@@ -152,7 +155,7 @@ let letzter = -90, takt = null;
 
 function pegel(p) {
   const db = p > 0 ? 20 * Math.log10(p) : -90, w = Math.max(0, Math.min(100, (db + 55) / 55 * 100));
-  $("pegel0").style.width = w + "%"; $("pegel1").style.width = (stumm ? 0 : w) + "%";
+  $("pegel0").style.width = w + "%"; $("pegel1").style.width = (stumm ? 0 : w) + "%"; $("pegel2").style.width = w + "%";
   letzter = Math.max(letzter, stumm ? -90 : db);
 }
 
@@ -197,9 +200,9 @@ function pruefe() { $("los").disabled = !strom; }
 // ---- Einwilligung: Der Klick auf „Einverstanden und beitreten“ ist die Einwilligung. Zeitpunkt und Wortlaut gehen an die App,
 // die sie bei der Folge ablegt. Sie wird wiederholt, sobald die beiden (wieder) im Raum sind, bis die App sie bestätigt hat. ----
 let einwilligung = null, einwilligungDa = false;
-function meldeEinwilligung() {
-  if (!raum || !einwilligung || einwilligungDa || raum.state !== "connected") return;
-  raum.localParticipant.publishData(new TextEncoder().encode("einwilligung " + JSON.stringify(einwilligung)), { reliable: true, topic: "gast" }).catch(() => {});
+function meldeEinwilligung(r = raum) {
+  if (!r || !einwilligung || einwilligungDa || r.state !== "connected") return;
+  r.localParticipant.publishData(new TextEncoder().encode("einwilligung " + JSON.stringify(einwilligung)), { reliable: true, topic: "gast" }).catch(() => {});
 }
 
 async function beitreten() {
@@ -207,8 +210,105 @@ async function beitreten() {
   const e = $("einwilligung");
   einwilligung = { fassung: e.dataset.fassung, zeit: new Date().toISOString(), name: NAME, text: e.innerText.trim(), geraet: navigator.userAgent };
   einwilligungDa = false;
+  if (!WARTE) { await eintreten(); return; }
+  try { await mikrofon($("geraet").value); warteraum(); }       // mit der Kopfhörer-Angabe von jetzt
+  catch (e) { $("fehler").textContent = "Das hat nicht geklappt: " + (e && e.message ? e.message : e); $("los").disabled = false; }
+}
+
+// ---- Warteraum: Countdown bis zur Uhrzeit, dann holen die beiden den Gast herein (stand.rein). ----
+// Bis dahin ist die Seite nur mit einer leichten Verbindung da: kein Ton hin, kein Ton her, kein Mitschnitt.
+let vorraum = null, wartet = false, doppelt = false, warteTakt = null;
+const NAH = 60 * 60000;           // erst ab einer Stunde vorher verbinden
+const rest = () => um ? um - Date.now() : 0;
+const uhrzeit = d => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+function restText(ms) {
+  const s = Math.ceil(ms / 1000), m = Math.round(ms / 60000), h = Math.floor(m / 60), t = Math.round(ms / 86400000);
+  if (h >= 36) return t + " Tage";
+  if (s >= 3600) return h + " Std" + (m % 60 ? " " + m % 60 + " Min" : "");
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function zeigeTermin() {
+  if (!um) return;
+  const d = new Date(um), r = rest();
+  $("terminzeit").textContent = uhrzeit(d) + " Uhr";
+  $("termintag").textContent = d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  $("terminrest").textContent = r > 0 ? "in " + restText(r).replace(/Tage$/, "Tagen") : "Es geht los";
+  $("terminhinweis").textContent = r > NAH ? "Du kannst jetzt schon in Ruhe dein Mikrofon testen, die Seite schließen und zehn Minuten vorher über denselben Link wiederkommen."
+    : "Mach dich unten in Ruhe bereit. Danach kommst du in den Warteraum, dort holen dich die beiden ab.";
+  show("termin");
+}
+function kalender() {
+  const z = d => d.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  // Der Link steht absichtlich nicht im Eintrag: Kalender werden oft geteilt.
+  const t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Schroeder + Proechel//Gast//DE", "BEGIN:VEVENT", "UID:" + um + "-" + RAUM + "@schroederproechel.de",
+    "DTSTAMP:" + z(new Date()), "DTSTART:" + z(new Date(um)), "DTEND:" + z(new Date(um + 5400000)), "SUMMARY:Podcast-Aufnahme mit Schröder + Pröchel",
+    "DESCRIPTION:Am Laptop mit Kopfhörern. Den Link aus der Nachricht zehn Minuten vorher öffnen.", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Gleich ist Aufnahme", "TRIGGER:-PT15M", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([t], { type: "text/calendar" })); a.download = "Podcast-Aufnahme.ics"; a.click();
+}
+function zeigeWarten() {
+  if (!wartet) return;
+  const r = rest(), da = !!vorraum && vorraum.state === "connected" && vorraum.remoteParticipants.size > 0;
+  const text = r > 0 ? restText(r) : "Gleich";
+  $("rest").textContent = text; $("rest").className = text.length > 6 ? "lang" : "";
+  // Die beiden Kreise des Logos rücken in der letzten Stunde zusammen, bis sie sich zur Uhrzeit überlappen wie im Logo.
+  $("kreise").style.setProperty("--abstand", Math.round(34 + 34 * Math.max(0, Math.min(1, r / NAH))) + "px");
+  $("wpunkt").className = "dot" + (da ? " on" : "");
+  $("wstand").textContent = doppelt ? "Der Warteraum ist in einem anderen Fenster offen" : da ? "Die beiden sind da" : r > 0 ? "Du bist bereit" : "Gleich geht's los";
+  $("whinweis").textContent = doppelt ? "Mach dort weiter oder lade diese Seite neu."
+    : da ? "Sie holen dich gleich herein."
+    : r > NAH ? (new Date(um).toDateString() === new Date().toDateString() ? "Um " : "Am " + new Date(um).toLocaleDateString("de-DE", { weekday: "long" }) + " um ") + uhrzeit(new Date(um)) + " Uhr geht es los. Du kannst die Seite schließen und zehn Minuten vorher über denselben Link wiederkommen."
+    : r > 0 ? "Um " + uhrzeit(new Date(um)) + " Uhr geht es los. Lass die Seite einfach offen."
+    : "Die beiden sind noch nicht da. Lass die Seite einfach offen.";
+  document.title = (da ? "Gleich dran" : r > 0 ? text : "Warteraum") + " · Zu Gast im Podcast";
+}
+function gong() {
   try {
-    await mikrofon($("geraet").value);                       // mit der Kopfhörer-Angabe von jetzt
+    [[659.25, 0], [880, .22]].forEach(([f, ab]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + ab;
+      o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.2);
+    });
+  } catch (e) {}
+}
+async function warteraum() {
+  wartet = true; doppelt = false;
+  show("vorher", false); show("warteraum"); window.scrollTo(0, 0); zeigeWarten();
+  warteTakt = setInterval(zeigeWarten, 1000);
+  try { wach = await navigator.wakeLock.request("screen"); } catch (e) {}
+  while (wartet && !doppelt) {
+    if (rest() > NAH) { await pause(5000); continue; }
+    const v = new LK.Room({ adaptiveStream: false, dynacast: false });
+    let holen = false;
+    try {
+      const zu = new Promise(ok => v.on(LK.RoomEvent.Disconnected, grund => { if (grund === LK.DisconnectReason.DUPLICATE_IDENTITY) doppelt = true; ok(); }));
+      const rein = new Promise(ok => v.on(LK.RoomEvent.DataReceived, (bytes, wer, art, thema) => {
+        if (thema !== "stand") return;
+        let s; try { s = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return; }
+        if (s.um && s.um * 1000 !== um) um = s.um * 1000;         // die beiden haben die Uhrzeit verschoben
+        if (s.ok && einwilligung && s.ok === einwilligung.zeit) einwilligungDa = true; else { einwilligungDa = false; meldeEinwilligung(v); }
+        if (s.rein) { holen = true; ok(); }
+        zeigeWarten();
+      }));
+      v.on(LK.RoomEvent.ParticipantConnected, zeigeWarten); v.on(LK.RoomEvent.ParticipantDisconnected, zeigeWarten);
+      await v.connect(URL_, TOKEN, { autoSubscribe: false });
+      vorraum = v; zeigeWarten();
+      await Promise.race([zu, rein]);
+    } catch (e) {}
+    vorraum = null;
+    try { await v.disconnect(); } catch (e) {}
+    if (holen) { gong(); await eintreten(); return; }
+    zeigeWarten();
+    if (!doppelt) await pause(4000);
+  }
+}
+
+async function eintreten() {
+  einwilligungDa = false;
+  try {
+    const lebt = strom && strom.getAudioTracks()[0] && strom.getAudioTracks()[0].readyState === "live";
+    if (!wartet || !lebt) await mikrofon($("geraet").value);
     raum = new LK.Room({ adaptiveStream: false, dynacast: false });
     raum.on(LK.RoomEvent.TrackSubscribed, track => {
       if (track.kind === "video") { track.attach($("bild")); bilder(); return; }
@@ -231,7 +331,7 @@ async function beitreten() {
       const lief = stand && stand.rec;
       try { stand = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return; }
       if (stand.ton) { kannTon = true; bestaetige(stand.ton); }
-      if (stand.ok && einwilligung && stand.ok === einwilligung.zeit) einwilligungDa = true; else meldeEinwilligung();
+      if (stand.ok && einwilligung && stand.ok === einwilligung.zeit) einwilligungDa = true; else { einwilligungDa = false; meldeEinwilligung(); }
       if (stand.bild && !kannBild) { kannBild = true; show("kamera"); show("kamerahinweis"); }
       if (stand.rec && !lief) { marke = null; markeOffen = false; }     // eine neue Aufnahme läuft
       if (!stand.rec && lief) markeOffen = true;                         // zu Ende: Das nächste volle Stück schließt ab
@@ -247,13 +347,19 @@ async function beitreten() {
     frames = 0; stuecke = 0; gesendet = 0; bestaetigt = 0; marke = null; markeOffen = false; kannTon = false;
     await Speicher.clear(); SITZUNG = crypto.getRandomValues(new Uint32Array(1))[0] || 1; nimmtAuf = true; sende();
     try { wach = await navigator.wakeLock.request("screen"); } catch (e) {}
-    show("vorher", false); show("drin"); lage();
+    wartet = false; clearInterval(warteTakt); document.title = "Zu Gast im Podcast";
+    show("vorher", false); show("warteraum", false); show("drin"); lage();
     if (NAME) $("ich").textContent = NAME;
     takt = setInterval(messe, 50);
     window.onbeforeunload = e => { if (fertig()) return; e.preventDefault(); e.returnValue = ""; };
   } catch (e) {
+    if (raum) { try { await raum.disconnect(); } catch (x) {} raum = null; }
     $("fehler").textContent = "Das hat nicht geklappt: " + (e && e.message ? e.message : e);
     $("los").disabled = false;
+    if (wartet) {                  // der Browser will einen Klick, oder das Netz war kurz weg
+      clearInterval(warteTakt); show("wnotfall"); $("wrein").disabled = false;
+      $("wstand").textContent = "Die beiden warten auf dich"; $("whinweis").textContent = "Klick auf „Jetzt beitreten“, dann seid ihr verbunden.";
+    }
   }
 }
 
@@ -350,6 +456,10 @@ async function danach() {
 
 (async function start() {
   if (!URL_ || !TOKEN || !LK || !ERLAUBT || TOKEN.split(".").length !== 3) { show("kaputt"); return; }   // nur zu LiveKit, nirgendwohin sonst
+  let ende = 0; try { ende = JSON.parse(atob(TOKEN.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp || 0; } catch (e) {}
+  if (ende && ende * 1000 < Date.now()) { show("abgelaufen"); return; }
+  if (WARTE) show("loshinweis");
+  if (um) { zeigeTermin(); setInterval(() => { if (!$("vorher").hidden) zeigeTermin(); }, 1000); $("kalender").onclick = kalender; }
   if (NAME) $("hallo").textContent = "Schön, dass du dabei bist, " + NAME;
   await Speicher.open();
   show("vorher");
@@ -360,6 +470,7 @@ async function danach() {
   };
   $("geraet").onchange = () => mikrofon($("geraet").value).catch(() => {});
   $("los").onclick = beitreten;
+  $("wrein").onclick = () => { $("wrein").disabled = true; eintreten(); };
   $("ende").onclick = verlassen;
   $("kamera").onclick = schalteKamera;
   $("stumm").onclick = async () => { stumm = !stumm; if (werk) werk.port.postMessage({ stumm }); if (spur) { stumm ? await spur.mute() : await spur.unmute(); } $("stumm").textContent = stumm ? "Stumm · wieder einschalten" : "Stumm schalten"; $("stumm").classList.toggle("an", stumm); };
