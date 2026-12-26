@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- bis:1798346659 -->
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TAa8poRmECk+fXjXSVjjgg5WHob73n2Xn0rYstkSEkQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Schröder + Pröchel · Podcast-Aufnahme</title>
+<style>
+  :root { --sand:#F2F2F7; --paper:#fff; --ink:#000; --soft:rgba(60,60,67,.6); }
+  @media (prefers-color-scheme: dark) { :root { --sand:#1C1C1E; --paper:#2C2C2E; --ink:#fff; --soft:rgba(235,235,245,.6); } }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--sand); color:var(--ink); font:16px/1.5 -apple-system,system-ui,sans-serif; }
+  .card { background:var(--paper); border-radius:16px; padding:24px; margin:24px; max-width:420px; } h1 { font-size:20px; font-weight:500; margin:0 0 6px; } p { margin:0; color:var(--soft); }
+</style></head>
+<body>
+<p id="moment">Einen Moment …</p>
+<main id="kaputt" class="card" hidden><h1>Dieser Link ist unvollständig</h1><p>Bitte den Link noch einmal ganz kopieren, mit dem Code am Ende, oder Tim und Fiete um einen neuen bitten.</p></main>
+<noscript><p>Bitte JavaScript einschalten.</p></noscript>
+<script>"use strict";
+const S = "iPZhJ4f7biFFRICeF00VPQ==", I = "EUcqUaj+PxMX2A9f", D = "2sK3evpZafdP22TZ9gqXN4A0ZVjej3llVNFzZhpOtnaLiKEi7GA//ztTV2rQ+wZiNLMgjmRTtvwms2gl0GFxovUxxYZ4amw9/1kwQMXe3XgFjjastWsns9pihnpOZ7O1+1rLdDWeY2PwKy6Dixwr7tXcL0uPaZ9rNZeyxRBh3s6HWNS4P1ey4boryX2Btz+1bzXXEym+f/E3QbHZtk87lAeMwF40chU/UBiN5u4y3BE2mpGmb7vM8MQ6o3IlV3W6AVL8IZ9YUFvjiGrpJB3wy+mbTjzqTBbWFT8LYvfid/pOi3D1pBk8iQLqnlIyAu6P35C5k6m0bOjanXoyNx6p17zLGwD+1UThVHBC+6vbHZ5OFFR4zE/t17sEG2JM3P1oV5+h4ztzqOPSzexNYr5K+mQRV89I2X3+zSF8jpKJrjcalZQyBsDsZMLSib9rr+44ok7oas12YKTPofOXGuGv2hl9mgAqvoxKbc7eF7bjetw0kMikokLYFjVGdRGpzMsRgrijig388o7a8jDeS8mhfJQ=";
+const roh = t => Uint8Array.from(atob(t), z => z.charCodeAt(0));
+async function auf() {
+  try {
+    const code = location.hash.slice(1).replace(/[^0-9A-Za-z]/g, "");
+    if (!code) throw 0;
+    const k0 = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: roh(S), iterations: 300000 }, k0, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const t = await crypto.subtle.decrypt({ name: "AES-GCM", iv: roh(I) }, k, roh(D));
+    location.replace("../#" + new TextDecoder().decode(t));
+  } catch (e) { document.getElementById("moment").hidden = true; document.getElementById("kaputt").hidden = false; }
+}
+window.addEventListener("hashchange", () => location.reload());
+auf();</script>
+</body></html>
