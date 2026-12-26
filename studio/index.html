@@ -73,9 +73,27 @@
   .bahn .recht { position:absolute; right:2px; top:0; font-size:11px; font-weight:400; color:var(--soft); }
   .haar { height:.5px; background:var(--line); margin:6px 0; }
   .warn { color:var(--clay); }
+  /* Termin und Warteraum */
+  .termin { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .termin .zeit { font-variant-numeric:tabular-nums; font-size:32px; line-height:1.1; font-weight:600; font-family:ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+  .warteraum { text-align:center; padding:34px 20px 26px; }
+  .kreise { position:relative; height:230px; margin:0 auto 6px; max-width:420px; isolation:isolate; }
+  .kreise i { position:absolute; left:50%; top:50%; width:178px; height:178px; margin:-89px 0 0 -89px; border-radius:50%; mix-blend-mode:multiply;
+              transform:translateX(calc(var(--seite) * var(--abstand, 74px))); transition:transform 1.2s cubic-bezier(.4,0,.2,1); }
+  .kreise i::after { content:""; position:absolute; inset:0; border-radius:50%; background:var(--farbe); animation:atmen 5s ease-in-out infinite; animation-delay:var(--warte); }
+  .kreise i:nth-child(1) { --seite:-1; --farbe:#1F3A5F; --warte:0s; } .kreise i:nth-child(2) { --seite:1; --farbe:#C8553D; --warte:-2.5s; }
+  @media (prefers-color-scheme: dark) { .kreise i:nth-child(1) { --farbe:#4A73B0; } }
+  @keyframes atmen { 50% { transform:scale(1.045); } }
+  .kreise b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-variant-numeric:tabular-nums; font-weight:600;
+              font-size:46px; letter-spacing:-.5px; font-family:ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; text-shadow:0 1px 10px rgba(0,0,0,.28); }
+  .kreise b.lang { font-size:30px; }
+  .warteraum .satz { display:inline-flex; align-items:center; gap:9px; font-size:15px; font-weight:600; }
+  .warteraum .meter { max-width:240px; margin:18px auto 0; }
+  .liste { display:grid; grid-template-columns:auto 1fr; gap:9px 12px; font-size:13px; }
+  .liste span:nth-child(odd) { width:7px; height:7px; border-radius:50%; background:var(--ochre); margin-top:6px; }
   .fuss { text-align:center; margin-top:26px; font-size:11px; color:var(--soft); }
   [hidden] { display:none !important; }
-  @media (prefers-reduced-motion: reduce) { .dot.rec { animation:none; } button { transition:none; } }
+  @media (prefers-reduced-motion: reduce) { .dot.rec, .kreise i::after { animation:none; } .kreise i { transition:none; } button { transition:none; } }
 </style>
 </head>
 <body>
@@ -92,8 +110,22 @@
     <p class="soft">Bitte den Link noch einmal ganz kopieren, oder die beiden um einen neuen bitten.</p>
   </section>
 
+  <section id="abgelaufen" class="card" hidden>
+    <h2>Dieser Link ist abgelaufen</h2>
+    <p class="soft">Bitte die beiden um einen neuen. Das dauert nur einen Moment.</p>
+  </section>
+
   <!-- Vorbereitung -->
   <section id="vorher" hidden>
+    <div class="card" id="termin" hidden>
+      <div class="gruppe">Eure Aufnahme</div>
+      <div class="termin">
+        <div><div class="zeit" id="terminzeit"></div><div id="termintag"></div></div>
+        <span class="platz"></span>
+        <div style="text-align:right"><div class="big" id="terminrest"></div><button id="kalender" style="margin-top:8px">In den Kalender</button></div>
+      </div>
+      <p class="soft" id="terminhinweis" style="margin-top:12px"></p>
+    </div>
     <div class="card">
       <h2 id="hallo" class="big">Schön, dass du dabei bist</h2>
       <p>Du redest gleich über diese Seite mit. Du brauchst einen Laptop oder Computer, ein Mikrofon und <b>Kopfhörer</b>.</p>
@@ -127,7 +159,29 @@
     </div>
     <div class="row">
       <button class="main gross" id="los" disabled>Einverstanden und beitreten</button>
+      <span class="soft" id="loshinweis" hidden>Du kommst zuerst in den Warteraum.</span>
       <span class="soft warn" id="fehler"></span>
+    </div>
+  </section>
+
+  <!-- Warteraum -->
+  <section id="warteraum" hidden>
+    <div class="card warteraum">
+      <div class="kreise" id="kreise" aria-hidden="true"><i></i><i></i><b id="rest"></b></div>
+      <div class="satz" role="status"><span class="dot" id="wpunkt"></span><span id="wstand">Du bist bereit</span></div>
+      <p class="soft" id="whinweis" style="margin:8px auto 0; max-width:400px"></p>
+      <div class="meter"><i id="pegel2"></i></div>
+      <p class="soft" style="margin-top:8px">Dein Mikrofon ist bereit. Noch hört dich niemand.</p>
+      <div id="wnotfall" hidden style="margin-top:14px"><button class="main" id="wrein">Jetzt beitreten</button></div>
+    </div>
+    <div class="card">
+      <div class="gruppe">Gut zu wissen</div>
+      <div class="liste">
+        <span></span><div>Die beiden holen dich herein. Du musst nichts klicken, es läutet kurz.</div>
+        <span></span><div>Danach redet ihr erst in Ruhe miteinander. Aufgenommen wird erst, wenn oben „Aufnahme läuft“ steht.</div>
+        <span></span><div>Lass die Kopfhörer auf, stell ein Glas Wasser hin und schalte Mitteilungen stumm.</div>
+        <span></span><div>Verhaspelt? Fang den Satz einfach neu an. Das lässt sich schneiden.</div>
+      </div>
     </div>
   </section>
 
